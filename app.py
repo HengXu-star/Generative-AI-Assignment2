@@ -93,30 +93,22 @@ def build_user_prompt(case: dict[str, Any]) -> str:
     )
 
 
-def call_gemini(api_key: str, model: str, system_prompt: str, user_prompt: str) -> str:
-    url = (
-        "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"{model}:generateContent?key={api_key}"
-    )
+def call_openai(api_key: str, model: str, system_prompt: str, user_prompt: str) -> str:
+    url = "https://api.openai.com/v1/responses"
     payload = {
-        "systemInstruction": {
-            "parts": [{"text": system_prompt}],
-        },
-        "contents": [
-            {
-                "role": "user",
-                "parts": [{"text": user_prompt}],
-            }
-        ],
-        "generationConfig": {
-            "temperature": 0.3,
-            "maxOutputTokens": 350,
-        },
+        "model": model,
+        "instructions": system_prompt,
+        "input": user_prompt,
+        "temperature": 0.3,
+        "max_output_tokens": 350,
     }
     request = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
         method="POST",
     )
 
@@ -125,21 +117,16 @@ def call_gemini(api_key: str, model: str, system_prompt: str, user_prompt: str) 
             raw = response.read().decode("utf-8")
     except urllib.error.HTTPError as exc:
         error_body = exc.read().decode("utf-8", errors="replace")
-        raise SystemExit(f"Gemini API HTTP error {exc.code}: {error_body}") from exc
+        raise SystemExit(f"OpenAI API HTTP error {exc.code}: {error_body}") from exc
     except urllib.error.URLError as exc:
-        raise SystemExit(f"Network error while calling Gemini API: {exc}") from exc
+        raise SystemExit(f"Network error while calling OpenAI API: {exc}") from exc
 
     data = json.loads(raw)
-    candidates = data.get("candidates", [])
-    if not candidates:
-        raise SystemExit(f"No candidates returned by Gemini API: {json.dumps(data, indent=2)}")
+    output_text = data.get("output_text", "").strip()
+    if output_text:
+        return output_text
 
-    parts = candidates[0].get("content", {}).get("parts", [])
-    text_parts = [part.get("text", "") for part in parts if "text" in part]
-    if not text_parts:
-        raise SystemExit(f"No text found in Gemini response: {json.dumps(data, indent=2)}")
-
-    return "\n".join(text_parts).strip()
+    raise SystemExit(f"No text found in OpenAI response: {json.dumps(data, indent=2)}")
 
 
 def save_output(case_id: str, prompt_version: str, model: str, output_text: str) -> Path:
@@ -178,14 +165,14 @@ def print_result(case: dict[str, Any], prompt_version: str, model: str, output_t
 def run_case(case: dict[str, Any], prompt_version: str, model: str, api_key: str) -> None:
     system_prompt = PROMPTS[prompt_version]
     user_prompt = build_user_prompt(case)
-    output_text = call_gemini(api_key, model, system_prompt, user_prompt)
+    output_text = call_openai(api_key, model, system_prompt, user_prompt)
     out_path = save_output(case["id"], prompt_version, model, output_text)
     print_result(case, prompt_version, model, output_text, out_path)
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Run a simple Gemini-powered customer support drafting workflow."
+        description="Run a simple OpenAI-powered customer support drafting workflow."
     )
     parser.add_argument(
         "--case",
@@ -204,17 +191,17 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--model",
-        default="gemini-2.0-flash",
-        help="Gemini model name.",
+        default="gpt-5.2",
+        help="OpenAI model name.",
     )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    api_key = os.getenv("GEMINI_API_KEY")
+    api_key = os.getenv("OPENAI_API_KEY")
     if not api_key:
-        raise SystemExit("Missing GEMINI_API_KEY environment variable.")
+        raise SystemExit("Missing OPENAI_API_KEY environment variable.")
 
     if args.run_eval:
         for case in load_eval_cases():

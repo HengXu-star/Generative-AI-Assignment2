@@ -6,7 +6,7 @@ I chose a customer support workflow: drafting first-pass responses to refund and
 
 ## Model Choice
 
-I used Google's `gemini-2.0-flash` model because the assignment recommended Google AI Studio and this model is inexpensive, fast, and easy to access through a simple API call. I did not optimize for the most powerful model available because the goal of the assignment was to build a small reproducible workflow and compare prompt versions consistently.
+I used OpenAI's `gpt-5.2` model through the Responses API because the assignment allowed any LLM provider and I needed a reliable API workflow after running into quota issues with Google AI Studio. I chose it because it was straightforward to call from a small Python script and was strong enough for short structured drafting tasks like customer support replies.
 
 ## Baseline vs. Final Design
 
