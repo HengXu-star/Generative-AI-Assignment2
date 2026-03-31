@@ -42,5 +42,5 @@ python3 app.py --run-eval --prompt-version v3
 
 - The script uses Python standard library modules only.
 - Output is printed in structured sections and also saved under `outputs/`.
-- The default model is `openai/gpt-oss-20b`, but you can override it with `--model`.
+- The default model is `llama-3.1-8b-instant`, but you can override it with `--model`.
 - This prototype is intentionally small and is designed to demonstrate prompt iteration rather than production readiness.

@@ -94,13 +94,15 @@ def build_user_prompt(case: dict[str, Any]) -> str:
 
 
 def call_groq(api_key: str, model: str, system_prompt: str, user_prompt: str) -> str:
-    url = "https://api.groq.com/openai/v1/responses"
+    url = "https://api.groq.com/openai/v1/chat/completions"
     payload = {
         "model": model,
-        "instructions": system_prompt,
-        "input": user_prompt,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
         "temperature": 0.3,
-        "max_output_tokens": 350,
+        "max_completion_tokens": 350,
     }
     request = urllib.request.Request(
         url,
@@ -108,6 +110,8 @@ def call_groq(api_key: str, model: str, system_prompt: str, user_prompt: str) ->
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": "hw2-genai-workflow/1.0",
         },
         method="POST",
     )
@@ -122,9 +126,14 @@ def call_groq(api_key: str, model: str, system_prompt: str, user_prompt: str) ->
         raise SystemExit(f"Network error while calling Groq API: {exc}") from exc
 
     data = json.loads(raw)
-    output_text = data.get("output_text", "").strip()
-    if output_text:
-        return output_text
+    choices = data.get("choices", [])
+    if not choices:
+        raise SystemExit(f"No choices found in Groq response: {json.dumps(data, indent=2)}")
+
+    message = choices[0].get("message", {})
+    content = message.get("content", "")
+    if isinstance(content, str) and content.strip():
+        return content.strip()
 
     raise SystemExit(f"No text found in Groq response: {json.dumps(data, indent=2)}")
 
@@ -191,7 +200,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--model",
-        default="openai/gpt-oss-20b",
+        default="llama-3.1-8b-instant",
         help="Groq model name.",
     )
     return parser.parse_args()
