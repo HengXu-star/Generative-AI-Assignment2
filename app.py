@@ -93,8 +93,8 @@ def build_user_prompt(case: dict[str, Any]) -> str:
     )
 
 
-def call_openai(api_key: str, model: str, system_prompt: str, user_prompt: str) -> str:
-    url = "https://api.openai.com/v1/responses"
+def call_groq(api_key: str, model: str, system_prompt: str, user_prompt: str) -> str:
+    url = "https://api.groq.com/openai/v1/responses"
     payload = {
         "model": model,
         "instructions": system_prompt,
@@ -117,16 +117,16 @@ def call_openai(api_key: str, model: str, system_prompt: str, user_prompt: str) 
             raw = response.read().decode("utf-8")
     except urllib.error.HTTPError as exc:
         error_body = exc.read().decode("utf-8", errors="replace")
-        raise SystemExit(f"OpenAI API HTTP error {exc.code}: {error_body}") from exc
+        raise SystemExit(f"Groq API HTTP error {exc.code}: {error_body}") from exc
     except urllib.error.URLError as exc:
-        raise SystemExit(f"Network error while calling OpenAI API: {exc}") from exc
+        raise SystemExit(f"Network error while calling Groq API: {exc}") from exc
 
     data = json.loads(raw)
     output_text = data.get("output_text", "").strip()
     if output_text:
         return output_text
 
-    raise SystemExit(f"No text found in OpenAI response: {json.dumps(data, indent=2)}")
+    raise SystemExit(f"No text found in Groq response: {json.dumps(data, indent=2)}")
 
 
 def save_output(case_id: str, prompt_version: str, model: str, output_text: str) -> Path:
@@ -165,14 +165,14 @@ def print_result(case: dict[str, Any], prompt_version: str, model: str, output_t
 def run_case(case: dict[str, Any], prompt_version: str, model: str, api_key: str) -> None:
     system_prompt = PROMPTS[prompt_version]
     user_prompt = build_user_prompt(case)
-    output_text = call_openai(api_key, model, system_prompt, user_prompt)
+    output_text = call_groq(api_key, model, system_prompt, user_prompt)
     out_path = save_output(case["id"], prompt_version, model, output_text)
     print_result(case, prompt_version, model, output_text, out_path)
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Run a simple OpenAI-powered customer support drafting workflow."
+        description="Run a simple Groq-powered customer support drafting workflow."
     )
     parser.add_argument(
         "--case",
@@ -191,17 +191,17 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--model",
-        default="gpt-5.2",
-        help="OpenAI model name.",
+        default="openai/gpt-oss-20b",
+        help="Groq model name.",
     )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    api_key = os.getenv("OPENAI_API_KEY")
+    api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
-        raise SystemExit("Missing OPENAI_API_KEY environment variable.")
+        raise SystemExit("Missing GROQ_API_KEY environment variable.")
 
     if args.run_eval:
         for case in load_eval_cases():

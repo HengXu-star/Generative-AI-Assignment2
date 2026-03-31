@@ -6,7 +6,7 @@ I chose a customer support workflow: drafting first-pass responses to refund and
 
 ## Model Choice
 
-I used OpenAI's `gpt-5.2` model through the Responses API because the assignment allowed any LLM provider and I needed a reliable API workflow after running into quota issues with Google AI Studio. I chose it because it was straightforward to call from a small Python script and was strong enough for short structured drafting tasks like customer support replies.
+I used Groq's API with the `openai/gpt-oss-20b` model because the assignment allowed any LLM provider and I needed a reliable workflow after running into quota issues with Google AI Studio and zero available API credits on OpenAI. I chose Groq because it offers a free tier and an OpenAI-compatible API format, which made it straightforward to call from a small Python script for short structured drafting tasks.
 
 ## Baseline vs. Final Design
 

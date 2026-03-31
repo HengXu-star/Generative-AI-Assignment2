@@ -12,18 +12,18 @@ Video walkthrough: Add your unlisted YouTube or Vimeo link here before submissio
 
 ## Repository Contents
 
-- `app.py`: command-line prototype that calls the OpenAI API
+- `app.py`: command-line prototype that calls the Groq API
 - `prompts.md`: initial prompt plus two revisions and short notes
 - `eval_set.json`: stable evaluation set with six reusable test cases
 - `report.md`: short write-up on results, tradeoffs, and deployment recommendation
 
 ## How to Run
 
-1. Create an OpenAI API key in the OpenAI dashboard.
+1. Create a Groq API key in the Groq console.
 2. Set the environment variable:
 
 ```bash
-export OPENAI_API_KEY="your_api_key_here"
+export GROQ_API_KEY="your_api_key_here"
 ```
 
 3. Run one case:
@@ -42,5 +42,5 @@ python3 app.py --run-eval --prompt-version v3
 
 - The script uses Python standard library modules only.
 - Output is printed in structured sections and also saved under `outputs/`.
-- The default model is `gpt-5.2`, but you can override it with `--model`.
+- The default model is `openai/gpt-oss-20b`, but you can override it with `--model`.
 - This prototype is intentionally small and is designed to demonstrate prompt iteration rather than production readiness.
