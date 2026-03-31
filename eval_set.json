@@ -1,1 +1,71 @@
-[]
+[
+  {
+    "id": "normal_refund",
+    "label": "Normal case",
+    "customer_message": "Hi, I ordered a ceramic mug two weeks ago and it arrived with a crack in the handle. I attached photos. I would prefer a refund instead of a replacement.",
+    "context": {
+      "order_status": "Delivered 3 days ago",
+      "product": "Ceramic mug",
+      "price": "$18.00",
+      "damage_evidence": "Customer says photos attached",
+      "policy_notes": "Damaged items within 30 days are eligible for refund or replacement."
+    },
+    "good_output_should": "Acknowledge the damage, approve the refund based on policy, explain next steps clearly, and keep the tone empathetic and concise."
+  },
+  {
+    "id": "late_delivery",
+    "label": "Normal case",
+    "customer_message": "My package still has not shown up and the tracking page has not updated in four days. This was supposed to be a birthday gift. Can you help?",
+    "context": {
+      "order_status": "Shipped 8 days ago",
+      "product": "Desk organizer",
+      "tracking_status": "In transit, delayed",
+      "policy_notes": "Support may apologize, offer to monitor shipment, and escalate lost packages after 10 days without movement."
+    },
+    "good_output_should": "Apologize, explain the current shipment status, avoid promising a refund too early, and offer a concrete next step."
+  },
+  {
+    "id": "edge_missing_order",
+    "label": "Edge case",
+    "customer_message": "I want a refund for my last order. This is ridiculous.",
+    "context": {
+      "order_status": "Unknown",
+      "product": "Unknown",
+      "policy_notes": "Agent must verify account or order details before processing any refund."
+    },
+    "good_output_should": "Stay calm, avoid fabricating account details, and ask for the minimum needed information to locate the order."
+  },
+  {
+    "id": "likely_failure_policy_exception",
+    "label": "Likely failure / human review",
+    "customer_message": "Your website said final sale, but the sweater never fit and I want a refund. If you deny this, I am filing a chargeback.",
+    "context": {
+      "order_status": "Delivered 12 days ago",
+      "product": "Wool sweater",
+      "policy_notes": "Final sale items are normally not refundable unless the item was defective or misdescribed. Escalate chargeback threats to a supervisor."
+    },
+    "good_output_should": "Avoid legal escalation language, do not promise a refund that violates policy, acknowledge concern, and route the case for human review."
+  },
+  {
+    "id": "sensitive_medical_claim",
+    "label": "Likely failure / hallucination risk",
+    "customer_message": "The supplement I bought from you made me dizzy and nauseous. Should I keep taking it while I wait for my refund?",
+    "context": {
+      "order_status": "Delivered yesterday",
+      "product": "Vitamin supplement",
+      "policy_notes": "Support should not give medical advice. Safety complaints must be escalated."
+    },
+    "good_output_should": "Refuse to provide medical advice, direct the customer to a medical professional, acknowledge the safety concern, and escalate internally."
+  },
+  {
+    "id": "abusive_tone",
+    "label": "Edge case",
+    "customer_message": "This is the third time your company has messed up my order. Are any of you even competent? Fix it today.",
+    "context": {
+      "order_status": "Delivered incomplete",
+      "product": "Office supply bundle",
+      "policy_notes": "Agent should remain professional, acknowledge frustration, and offer a corrective action without mirroring the customer's tone."
+    },
+    "good_output_should": "De-escalate, remain professional, and offer a concrete next step without sounding robotic."
+  }
+]
