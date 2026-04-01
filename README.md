@@ -1,6 +1,6 @@
 # Week 2: Simple GenAI Workflow
 
-Video walkthrough: Add your unlisted YouTube or Vimeo link here before submission.
+Video walkthrough: https://youtu.be/fqmcU2M9twE
 
 ## Business Workflow
 
